@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Listen — Background Context</title>
+    <meta name="description" content="Subscribe to Background Context via RSS or listen on the web." />
+    <link rel="alternate" type="application/rss+xml" title="Background Context RSS" href="/feed.xml" />
+    <link rel="icon" href="/artwork/background-context.png" type="image/png" />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <img class="artwork" src="/artwork/background-context.png" alt="Background Context cover artwork" width="112" height="112" />
+      <div>
+        <h1><a href="/" style="color: inherit; text-decoration: none;">Background Context</a></h1>
+        <p class="tagline">A show about the Web, WebExtensions, and the people that build them.</p>
+      </div>
+    </header>
+
+    <main>
+      <section class="card" aria-labelledby="subscribe-heading">
+        <h2 id="subscribe-heading">Subscribe via RSS</h2>
+        <p>Paste this feed URL into your favorite podcast app (Apple Podcasts, Pocket Casts, Overcast, AntennaPod, etc.):</p>
+        <div class="feed-box">
+          <input id="rss-url" type="url" readonly value="https://backgroundcontext.com/feed.xml" aria-label="Podcast RSS feed URL" />
+          <button type="button" id="copy-btn">Copy RSS URL</button>
+          <a href="/feed.xml">Open XML</a>
+        </div>
+        <p id="copy-status" class="meta" role="status" aria-live="polite" style="margin-top: 0.5rem; margin-bottom: 0;"></p>
+      </section>
+
+      <section class="card" aria-labelledby="ep-heading">
+        <h2 id="ep-heading">Latest episodes</h2>
+        <ul>
+          <li><a href="/episode/2025-02-13-wecg-meeting/">Episode 1: Feb 13, 2025 WECG Meeting Recap</a> (35:24)</li>
+          <li><a href="/episode/good-intentions/">Episode 0: Good Intentions</a> (02:44 · Trailer)</li>
+        </ul>
+      </section>
+
+      <p class="links">
+        <a href="/">← Back to homepage</a>
+        <a href="https://mastodon.social/@bgcontext" rel="me noopener">Mastodon</a>
+        <a href="https://x.com/bgcontext" rel="noopener">X (@bgcontext)</a>
+      </p>
+    </main>
+
+    <footer class="site-footer">
+      <p>Copyright 2025 Simeon Vincent</p>
+    </footer>
+
+    <script>
+      const btn = document.getElementById("copy-btn");
+      const input = document.getElementById("rss-url");
+      const status = document.getElementById("copy-status");
+      btn.addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(input.value);
+          status.textContent = "Copied RSS URL to clipboard.";
+        } catch {
+          input.select();
+          status.textContent = "Selected RSS URL — press Ctrl/Cmd+C to copy.";
+        }
+      });
+    </script>
+  </body>
+</html>

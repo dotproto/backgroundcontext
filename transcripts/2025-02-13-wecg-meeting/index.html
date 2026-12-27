@@ -1,0 +1,285 @@
+<cite>Simeon:</cite>
+<time>00:00:00</time>
+<p>Hello and welcome to Background Context, a show about the Web, Web Extensions and the people that build them. My name is Simeon and Vincent, and this is episode one, February 13th, 2025, WECG meeting recap.</p>
+<cite>undefined:</cite>
+<time>00:00:14</time>
+<p>A couple of days ago, I sat down with Oliver Dunk, a Google developer relations engineer working on Chrome extensions, and we caught up on the February 13th meeting of the WebExtension Community Group. I unfortunately wasn't able to attend, as you'll hear in the episode, browser but this was a good opportunity to kind of catch up on the conversation and how things are evolving and, uh, also to just nerd out a bit on browser extensions. I just wanna say a quick thank you to Google and Mozilla for giving both Oliver and me the time to work on this project. Hopefully we can keep doing it.</p>
+<cite>Simeon:</cite>
+<time>00:00:49</time>
+<p>I was supposed to chair the last web extension community group meeting. I woke up five minutes before it ended. So, suffice to say I did not attend. This seemed like a good opportunity to try to do a bit of a WECG meeting recap. Talk about what we talked about. For reference meetings are not publicly recorded. They are public sessions and we take minutes, but we don't actually record the meeting. So we don't have like a, don't have a transcript and we don't have like a detailed recording that people can go catch up on. So my hope is that we can sit down and chat and share some information about what browsers and the community talked about last week.</p>
+<cite>Oliver:</cite>
+<time>00:01:38</time>
+<p>That sounds good.</p>
+<cite>Simeon:</cite>
+<time>00:01:40</time>
+<p>So let's start off. The first thing on the agenda was an announcement of the upcoming WECG meetup in Berlin in March. Uh, I know what I was planning to say and therefore didn't. I'm curious, how did that kickoff go? What was shared there?</p>
+<cite>Oliver:</cite>
+<time>00:01:59</time>
+<p>Yeah, so I think what you've said is already a lot of what we've shared in the meeting. It was just a reminder that we're having an in person meetup in March, and then a call out for anybody that's an active member of the group that wants to participate to register their interest so that we can get an actual headcount of who's looking to attend. And then I don't think there was much discussion beyond that, so it was just a quick heads up and reminder. I'm really looking forward to that. I really enjoy those in person meetings.</p>
+<cite>Simeon:</cite>
+<time>00:02:27</time>
+<p>They are pretty great. Yeah... I know that I say this every time we talk about in person meetups, but I just really enjoy hanging out with this group of folks and sitting down and... I don't know, it's also like a great opportunity to nerd out on a niche area that you don't get to very often. The main thing that I wanted to call out in, in this so I guess I'm appending it now the wiki page. We have... the WebExtension Community group has a wiki on our GitHub, and there is a 2025 Berlin F2F Coordination [page] F2F for face to face that is the place where I'm planning to consolidate all of the information about logistics and schedule and all of that stuff. I am in the process right now of kind of lashing together a rough sketch of objectives and goals for the session so we can start to scaffold out what the individual meetings are going to be. So I'm going to be, hopefully, sharing some updates on that shortly.</p>
+<cite>Oliver:</cite>
+<time>00:03:36</time>
+<p>Great, I didn't know that that wiki page existed, so that's good to know.</p>
+<cite>Simeon:</cite>
+<time>00:03:39</time>
+<p>That's also why I added it to the announcement page. So, if you go check out the meeting minutes for the 2025-02-13 WECG file meeting notes have already been updated on GitHub. Cool. So let's dive into... Usually the sessions are divided into kind of a couple of main sections: there's a triage, there's timely issues, there's checking on an existing issues. People before the sessions will volunteer topics and then they'll get added to the agenda. By default when any new issues that are created since our last public meeting will get wrapped up into the agenda as well. So let's, I guess, start off with it's a pair of issues: issue 755 and 756. The first is "Proposal: about: matching" and the second is "Proposal: exclude matching."</p>
+<cite>Oliver:</cite>
+<time>00:04:35</time>
+<p>I think one thing that we try and do often in the meetings is to get a clear separation between what the specific request is and what the use case is, because I think the use case is really helpful to understand and then we'll usually start from a point of discussion focused around the proposal and the issue, but sometimes if that proposal doesn't make sense or doesn't seem likely to be something that we'd implement we might then look at, is there something else that we could offer that would solve the same use case and we'll then go back to the developer or whoever opened the issue and say, "we would be supportive of this other thing, is that something that you'd consider or that would work for you." The reason I call that out is because I think this is a case where we had the initial use case and then we discussed a few different ideas around how to solve that use case. So, as best as I understand the use case and actually I should say here [that] sometimes the author of the issue is present in the meeting, other times they're not. So, if they're not in the meeting, then we do our best to understand the use case from what's in the issue and just sort of using our intuition. This is a case where Erosman [eh-ROS-man] wasn't is that how you say their name?</p>
+<cite>Simeon:</cite>
+<time>00:05:48</time>
+<p>I say "AEROS-men", but I don't know.</p>
+<cite>Oliver:</cite>
+<time>00:05:51</time>
+<p>Okay. Where Erosman, they weren't present in the meeting, so we did our best job to identify or understand the use case. It might not be quite right, although maybe a piece is missing. But the use case was essentially, we have the context menus API in extensions. where you can register additional context menu items. So if you right click on your browser action, which is the icon your extension has in the toolbar or on a page, you see some specific options. And they wanted a way to have those options appear if you right clicked on some sort of web like content. So either an HTTP or HTTPS page. Or maybe a blank frame, which doesn't have a HTTP URL, but is still in a web like page. But they didn't want that context menu item to appear if you were on a file: URL, because the particular action that they were offering to users didn't make sense on a file: URL.</p>
+<cite>Simeon:</cite>
+<time>00:06:51</time>
+<p>Right.</p>
+<cite>Oliver:</cite>
+<time>00:06:51</time>
+<p>So these were a couple of issues that were talking about how to approach that. Does that sort of make sense as the initial pitch for the problem we're trying to solve.</p>
+<cite>Simeon:</cite>
+<time>00:06:59</time>
+<p>yeah. And I think the first thing that leaps to mind is Firefox has some additional capabilities related to updating the content of a context menu after it has been displayed. And I don't think Firefox or, sorry, I don't think Chrome or Safari support it. It's a Firefox only feature. But, it gives developers a imperative way to solve this exact problem and to some extent, one of the tensions that we're looking at here is imperative versus declarative. That the request is, kind of, implicitly the ability to better declaratively target and the current solution the imperative one, is not widely supported. So I think it is kind of a reasonable question. Like, we could solve this with the imperative API. Is that the direction that we want to take the platform?</p>
+<cite>Oliver:</cite>
+<time>00:07:58</time>
+<p>Yeah, and that's actually something that Rob brought up. I'm not too familiar with how that works, but he did mention that it would likely be a solution to some of these issues. I don't know... The way I understood it when it was described was you basically get the ability once the menu is shown to hide certain items. Do you know, are you able to do that before it has its first render? Or will the user see a flash of certain items and then you have the opportunity to hide them?</p>
+<cite>Simeon:</cite>
+<time>00:08:27</time>
+<p>I haven't tested it myself, so I'm not sure how quick that cycle is. I know a hack that people often use is a mouse over event. So sending a message to the background script on mouse over and then In response to the mouse over event, adjusting the contents of the menu before it can be shown. And that timing is tight: if the extension's background context isn't alive at the time, it may take too long to start. But, if it is alive, then you have a fast enough cycle on desktops that I've seen to be able to dynamically update that content.</p>
+<cite>Oliver:</cite>
+<time>00:09:09</time>
+<p>Okay, so it sounds like even in Firefox there might be benefit to having a declarative way of doing this so you don't have to start the background context if it's non persistent, and you don't have any of these timing issues that you might run into.</p>
+<cite>Simeon:</cite>
+<time>00:09:22</time>
+<p>Yeah, I think in general as we talk about and iterate on capabilities, one of the things on my mind is like, how do we start up less?</p>
+<cite>Oliver:</cite>
+<time>00:09:33</time>
+<p>Yes. So, the proposal in this first issue, 755, was to expand the match pattern syntax that we have in extensions. So extensions have a match pattern syntax, which supports various patterns with wildcards for matching different contexts usually URLs and then also a couple of other protocols. And the proposal was to add to the existing patterns we support about:newtab and about:blank and various other contexts that you might want to match because there is already a documentUrlPatterns filter that you can use when you're creating a context menu. So you can already say, "I only want the context menu to show if it matches one of these documentUrlPatterns." But the problem is, there's no way of including things like blank frames or the New Tab page in that pattern because they're not supported by the match syntax. So as soon as you add that field, they're never going to show in those contexts. So just adding some additional matching options was the first proposal. I think there was some interest in doing that for contexts that we all share across browsers. So, for example, I know Timothy, I believe, was supportive of doing that for about:blank because we all have the concept of empty frames and about:blank, and so that's something that we could potentially all support. about:newtab is, I think, only a Firefox feature. I mean, we all have New Tab pages. But I don't think any other browser has about:newtab as a special URL for that New Tab page.</p>
+<cite>Simeon:</cite>
+<time>00:11:11</time>
+<p>Yeah, I think Chrome internally has it as chrome:newtab and that might be aliased to about:newtab. I'm not sure.</p>
+<cite>Oliver:</cite>
+<time>00:11:18</time>
+<p>Yeah, I guess we could check.</p>
+<cite>Simeon:</cite>
+<time>00:11:20</time>
+<p>Actually. Yeah. Um, uh.</p>
+<cite>Oliver:</cite>
+<time>00:11:23</time>
+<p>It looks like it does work.</p>
+<cite>Simeon:</cite>
+<time>00:11:25</time>
+<p>Yeah.</p>
+<cite>Oliver:</cite>
+<time>00:11:26</time>
+<p>Yeah. So yeah, maybe there's a justification for supporting it. But I think we felt like doing it that way didn't quite make sense. Because even if it's a URL which is supported behind the scenes, it doesn't feel like a very sort of browser neutral URL.</p>
+<cite>Simeon:</cite>
+<time>00:11:43</time>
+<p>Hmm.</p>
+<cite>Oliver:</cite>
+<time>00:11:45</time>
+<p>So then we started talking about other approaches to this. One approach that we were discussing was Using something similar to the match_origin_as_fallback field that we have for content scripts. So content scripts are the scripts that you inject into the your extension injects into a web page, and we have something called match_origin_as_fallback, which is a Boolean flag that you can set. And if you set that to true, then as well as checking against the list of URLs, you want your script to run in, we'll also say if this is an about:blank frame or a blob: URL, then we look at what is the origin that's associated with this. So, in the case of a blank frame, it would just be the parent frame or the frame that created that frame. In the case of a blob: URL, it would be whichever origin created that blob: URL. And so that provides us a nice way to match these contexts that we can't match with a URL pattern. And so we could potentially match using that in this case for context menus.</p>
+<cite>Simeon:</cite>
+<time>00:12:49</time>
+<p>Hmm. Yeah, I can, that seems like a, a potential pattern.</p>
+<cite>Oliver:</cite>
+<time>00:12:56</time>
+<p>And I think that's where we ended the discussion of this issue. So we came up with that possibility and we wanted to go back and just see, would that work for the reporter? Is that a good approach for this? Issue 756 is very similar. The use case I actually think isn't called out explicitly here, but given that they were opened consecutively by the same author, I'm assuming it's a similar use case. And this was to have an exclude matches field. And so you could presumably say, if I don't want to run on file: URLs, then I just say exclude, and then in my array of patterns to exclude I have the file: scheme with a wildcard.</p>
+<cite>Simeon:</cite>
+<time>00:13:38</time>
+<p>Right.</p>
+<cite>Oliver:</cite>
+<time>00:13:38</time>
+<p>So this is another approach for doing that. It looks like the conclusion we came to was just clarifying the use cases. I think, especially given the discussion in the previous issue, it would make sense to see is it a case of we just need to close one of these issues and then we solve the use case? Or is there a case where we want to do both? I also think the second issue was quite broad or at least not very specific about the APIs to touch. So the second suggestion is to add additional matching properties to APIs that don't have them. Which I think is something we'd all be supportive of, but we're going to need to discuss on a case by case basis which APIs doesn't make sense to change and which properties make sense for that specific API?</p>
+<cite>Simeon:</cite>
+<time>00:14:27</time>
+<p>One of the other complications that leaps to mind with exclude matching as the broad category: match patterns are used in many different places and not always the same way.</p>
+<cite>Oliver:</cite>
+<time>00:14:46</time>
+<p>Yes.</p>
+<cite>Simeon:</cite>
+<time>00:14:47</time>
+<p>For example, web_accessible_resources match patterns for the contents that can be injected into... I believe that includes paths. Is that right?</p>
+<cite>Oliver:</cite>
+<time>00:15:02</time>
+<p>I believe so. Yeah, you're definitely right that there are certain cases where you can and can't have paths. I think content scripts, you can have paths. Unless you're in Chrome and you specify match_origin_as_fallback, in which case, we do support paths, but we will only allow the path to be a wildcard.</p>
+<cite>Simeon:</cite>
+<time>00:15:25</time>
+<p>This feels like a case where we could do with some distillation of the inconsistencies.</p>
+<cite>Oliver:</cite>
+<time>00:15:31</time>
+<p>Yes. host_permissions is another case where when you list out the host that you'd like access to that also uses the match pattern syntax. And again, in that case, you have to specify a path, but the path is irrelevant. So if you don't specify a path, then we'll show a runtime error saying, "we can't load this extension, this is invalid syntax, there's no path." But no matter what you set the path to, even if you set the path to example.com forward slash this very specific path or no other path. We'll treat it as a wild card, which yeah, we, we should fix.</p>
+<cite>Simeon:</cite>
+<time>00:16:08</time>
+<p>That could be a little clearer. A'right, let's move on to issue 762: DNR add excludedTopFrameDomains and topFrameDomains. So that's the excluded version and the not excluded version of this "top frame domains" concept.</p>
+<cite>Oliver:</cite>
+<time>00:16:27</time>
+<p>And I actually think we should bundle this one with the next issue. So if you want to introduce that one as well.</p>
+<cite>Simeon:</cite>
+<time>00:16:31</time>
+<p>Yes, of course. Next issue is 763: Proposal: add excludedTopFrameMatches and excludeTopFrameGlobs.</p>
+<cite>Oliver:</cite>
+<time>00:16:42</time>
+<p>So the use case is similar between these two issues. I think the really important thing to call out is that these are proposals to modify two different APIs. So, issue 762 is about the Declarative Net Request API, which is used for registering declarative filtering rules to say, "if the browser makes a request to this URL, I want to block it or redirect it." Whereas issue 763 is about updating the Scripting APIs. So, adding new fields that you can choose, that you can use to control whether your extension injects scripts on a particular page or not.</p>
+<cite>Simeon:</cite>
+<time>00:17:19</time>
+<p>So what were the goals of introducing this "excluded top frame of domains" concept?</p>
+<cite>Oliver:</cite>
+<time>00:17:26</time>
+<p>So, this is an interesting case where if you look at it purely in isolation from a technical point of view, it seems sort of weird. Because, generally where you're injecting is or whether you want to inject is a decision that you make based on the origin of the page and not based on the top frame, which may or may not be related to the frame that is currently being loaded. They could be completely different origins, loading completely different content. But the use case... I think the first issue came from Alexi, who works on Privacy Badger.</p>
+<cite>Simeon:</cite>
+<time>00:18:04</time>
+<p>Right.</p>
+<cite>Oliver:</cite>
+<time>00:18:05</time>
+<p>And the second issue came from polywock, but I think they both speak to the same use case.</p>
+<cite>Simeon:</cite>
+<time>00:18:14</time>
+<p>Mmhmm.</p>
+<cite>Oliver:</cite>
+<time>00:18:15</time>
+<p>And, so let me let me try and explain that. Let's say that you have a social network, so you have example-social-network.com, and then on that social network page there's a frame which is a game. So this is my-example-game.com. And as part of that game, it may have some social features, it might want to use the API of the social network to pull some data. And so even though this is a third party frame that's completely unrelated to the social network, it's still making requests to the social network. And the user might come along and say, "I'd actually like to allow these requests. I'd like to allow... Anytime that I'm on this social network, I don't mind if any of the frames in this frame tree are communicating with that social network, because that sort of makes sense. The... For this entire tab, I'm interacting with that social network, and I'm comfortable with making those requests."</p>
+<cite>Simeon:</cite>
+<time>00:19:14</time>
+<p>Yeah, I...</p>
+<cite>Oliver:</cite>
+<time>00:19:14</time>
+<p>Does that make sense?</p>
+<cite>Simeon:</cite>
+<time>00:19:15</time>
+<p>I can see that example being like, "I am consciously playing this game and playing it with friends. I want that relationship to be...</p>
+<cite>Oliver:</cite>
+<time>00:19:23</time>
+<p>Yes.</p>
+<cite>Simeon:</cite>
+<time>00:19:23</time>
+<p>available.</p>
+<cite>Oliver:</cite>
+<time>00:19:26</time>
+<p>And so one of the solutions that extensions already have today is they'll say if I'm on a particular site and that site is making requests which are first party to the origin of that site, then you can probably ignore my Declarative Net Request rules. And so, we actually have a way of doing that already. There's a domain type condition in the Declarative Net Request API, and so you can say, "if the domain type is third party, then apply this rule." Which allows you to say, "if I'm on example.com and it's making a request to my social network, then that's a third party request and they don't want it. But we don't have a way of saying, "unless the top frame happens to be this URL." And so that's really what these requests are about, is having some way to say, "look at the top frame, and if the top frame URL is one of these URLs, then I don't want to apply these rules," or, "I don't want to inject these scripts which are blocking some other functionality."</p>
+<cite>Simeon:</cite>
+<time>00:20:32</time>
+<p>Interesting. I think... This also feels like it dips into the, the realm of concerns that developers have highlighted around the more that they have to rely on the platform providing these edge cases and niche capabilities, the slower they are to evolve and iterate on these concepts. 'Cause, previously there was no to what they could do in terms of examining content and... blocking rules, or was or wasn't permissible and that kind of thing.</p>
+<cite>Oliver:</cite>
+<time>00:21:12</time>
+<p>Yeah, and I think this is really a case where it's really good that we have developers using these APIs to tell us about these use cases, because... I think it feels like a like I said at the start it feels like a very weird concept purely looking at it from a technical perspective in isolation. But when you hear the use case and the behavior that a user would expect, I think it actually seems completely reasonable and it's something that makes sense. And so, this first issue, 762, we were all supportive of. And so we have the supportive Chrome, Firefox, and Safari labels on that now. And it's something that we could look at implementing in the future.</p>
+<cite>Simeon:</cite>
+<time>00:21:50</time>
+<p>Very cool.</p>
+<cite>Oliver:</cite>
+<time>00:21:52</time>
+<p>Then we had issue 763, which like I said, is the same, but this is rather than for network requests specifically this is about when you choose to inject scripts.</p>
+<cite>Simeon:</cite>
+<time>00:22:02</time>
+<p>Right.</p>
+<cite>Oliver:</cite>
+<time>00:22:02</time>
+<p>I think there are a couple of concerns here. One that I had was was that this is proposing some slightly different ways of matching. So this is proposing "exclude top frame matches" and "exclude top frame globs." And so the matches is those match patterns that we spoke about, and then globs is an even broader sort of wildcard matching syntax. It's actually quite hard on a technical level to do that, because generally if you have a frame which is cross origin to the parent frame, then at some point along that path you lose the... you lose the path. Like, you know the origin of the parent frame you're in, but you don't necessarily know the full URL of the frame above you. So, figuring out what is the full path of the top frame is quite tricky. And without that full path it doesn't necessarily make sense to support matches or globs. So one of the pieces of follow up that we wanted was to figure out is matching against a full match pattern or a glob needed? Or is it enough to simply say, like, exclude top frame origins or domains and match without the path?</p>
+<cite>Simeon:</cite>
+<time>00:23:12</time>
+<p>Very interesting. Looking forward to hearing more about that use case and what people have in mind. This also, kind of, gets into all of the different patterns that are available for matching. Depending on the context there's globs and match patterns and regular expressions and possibly other syntaxes as well?</p>
+<cite>Oliver:</cite>
+<time>00:23:33</time>
+<p>And then the other concern, or at least, request that Rob from Firefox's side had was just to see sort of more evidence that this was something that developers really needed and that developers were already trying to do in other ways. So, this is something that you can implement to some extent already. So, you can basically always inject the content script, and then in JavaScript you can actually access the origin of the top frame, so you can have a check, which says...</p>
+<cite>Simeon:</cite>
+<time>00:24:05</time>
+<p>Mhmm.</p>
+<cite>Oliver:</cite>
+<time>00:24:06</time>
+<p>...if the origin of the top frame is... like matches my origin or is in this list or whatever, then you can return. And so, you have a way to basically have an early return in your script. Which doesn't prevent you from injecting the script entirely, so that's a nice optimization that we could have if we implemented this as a feature that was actually supported in the platform. But it does give developers a way to implement this and show us, like, "we're trying to do this. If we had a better way, we would also use that." And so Rob was quite keen to see that sort of thing.</p>
+<cite>Simeon:</cite>
+<time>00:24:38</time>
+<p>That is always a complicated issue, especially if a developer is consciously trying to do something so they don't have access... It's.... It's... It feels wrong from the developer point of view to inject it and then revoke it because you don't even want to inject in the first place.</p>
+<cite>Oliver:</cite>
+<time>00:24:57</time>
+<p>Yes. Yeah, it's, at the very least extra data that has to be sent down to that particular page. Like, a script that has to be loaded and parsed that might otherwise not be needed. I mean, maybe the whole script doesn't have to be parsed. Browsers are very clever. But if you can avoid asking it to run the script entirely, then that's probably better than asking it to run the script and then it immediately returns on the first line.</p>
+<cite>Simeon:</cite>
+<time>00:25:23</time>
+<p>Unfortunately, I think it does have to be parsed. The entire thing [script] has to be... yeah, you need to parse the script before you can begin execution and you can't do that.... There isn't something at the parsing stage that would enable you to bail, to the best of my knowledge.</p>
+<cite>Oliver:</cite>
+<time>00:25:39</time>
+<p>Yeah, I just don't know... Can you pass... Maybe you can pass line by line and, like, execute the first line and then bail? But yeah, definitely outside of my level of understanding of the JavaScript engines that the various browsers have.</p>
+<cite>Simeon:</cite>
+<time>00:25:56</time>
+<p>Cool. So next up, I think we have... PR 760: Specification for loading extensions and WebDriver Classic. I believe Kiara has been driving this work on the Apple team.</p>
+<cite>Oliver:</cite>
+<time>00:26:11</time>
+<p>Yeah, so I don't think there's too much to say here. We have been working on adding support for loading extensions to WebDriver BiDi, which is the new communication protocol for tests in browsers. We... so we have that specification. That landed a while back. Or at least a few weeks ago. Probably longer at this point. For Safari, they're planning to implement this initially in WebDriver Classic, which is the previous version of the communication protocol. And so this was just adding some notes on how they're planning to implement that, and sort of making the links between, this thing that we're implementing in WebDriver Classic is based on, this step of the algorithm in WebDriver BiDi. And yeah, we briefly discussed this. I've already approved it. I think generally everyone's happy. So, hopefully this will... Oh, it has merged actually. I was going to say hopefully this will be merged soon, but looking at the PR it has already merged.</p>
+<cite>Simeon:</cite>
+<time>00:27:15</time>
+<p>Honestly, I'm really excited about that work because it's also going to enable developers to do more testing of extensions. I... You know, this is a mutually beneficial area where us scratching our own needs as browsers and as people working on trying to make behavior more consistent also helps developers better test and experiment with and verify the behavior of their own extensions.</p>
+<cite>Oliver:</cite>
+<time>00:27:42</time>
+<p>Yeah, for sure. I've written quite a few tests for extensions in the past. Actually, I gave a talk in the past around sort of how to test a browser extension and what you can and can't do. But previously I think what we've had has been very limited. You've been able to use the same frameworks that you can use to test the web. And that's gotten used so far, but as soon as you want to do something which is extension specific where you want to open the pop up or run some code in the service worker it starts to get a lot harder. So yeah, building out all of this infrastructure to be able to fully test extensions, I think is going to allow us in the Community Group to write some cross browser tests that basically make sure we have consistent implementations. And implementations that are following the specification that we'll hopefully have eventually. And then, like you say, for developers it hopefully means that the platform supports all of these things so that they can then be easier to call in Selenium or Puppeteer or whatever tool you're using to write your tests.</p>
+<cite>Simeon:</cite>
+<time>00:28:50</time>
+<p>Fingers crossed. Looking forward to it. So, speaking of WebDriver, our next issue, 764, is WebDriver: install command optional parameters. What's going on with this one?</p>
+<cite>Oliver:</cite>
+<time>00:29:06</time>
+<p>Yeah, so this is basically just a call to start discussion. So, Krzysztov has been... Krzysztof has been working on... He worked on the initial WebDriver BiDi specification for how to load extensions. So, like I was saying, this is the the precursor to the PR we just discussed from Kiara. And so, he's looking at what the next steps are, and one of the things was, "are there various features that we want to support?" So for example, I think Chrome, Firefox, Safari, Edge we all support running extensions in incognito. And so, do we want to have a way of controlling that? Allowing in... Allow an incognito setting for an extension when we're loading an extension in a test? And then there are various other settings. Firefox has a way to install temporarily. There's pinning an extension to the toolbar. There are all these things that you may want to support. And so, this is just starting some discussion around what those things should be. What should we support? What shouldn't we support? And we didn't actually get into the discussion too much in the meeting, rather just calling out that this issue existed and that we wanted everyone to leave their thoughts.</p>
+<cite>Simeon:</cite>
+<time>00:30:22</time>
+<p>Yeah. Krzysztof, from the Ghostery team has been championing some... this WebDriver expansion of capabilities. He's been working on the implementation and doing great work. So, my hat's off to him.</p>
+<cite>Oliver:</cite>
+<time>00:30:38</time>
+<p>Yeah, no, exactly. Same from me. I think it's been really nice because we were starting to look at working on tests mostly from the perspective of "how do we build these cross browser web platform tests?"</p>
+<cite>Simeon:</cite>
+<time>00:30:50</time>
+<p>Yeah.</p>
+<cite>Oliver:</cite>
+<time>00:30:50</time>
+<p>And then he came in looking at this from the perspective of actually how do we support testing more from a developer perspective wanting to write tests for their own extension. And it just turns out that we both have our own reasons for wanting this work. I mean, I think we both also appreciate the other reason. It's not like we have these two completely separate reasons and we have no interest in the other reason for doing this work. But it's just sort of, it's all aligned where lots of people are excited about this. And Krzysztof in particular has been just going above and beyond with opening PRs and then working for a lot of feedback to get those landed. I know as soon as you write anything that has sort of specification text, you get a lot of feedback and so I really appreciate him working through all of that and getting to the point where we actually have something which has landed now and hopefully browsers will be implementing soon.</p>
+<cite>Simeon:</cite>
+<time>00:31:46</time>
+<p>That's the old adage: the easiest way to find the correct answer is to share the wrong one.</p>
+<cite>Oliver:</cite>
+<time>00:31:54</time>
+<p>Yes</p>
+<cite>Simeon:</cite>
+<time>00:31:55</time>
+<p>and last up, issue 746: Proposal: Persistent Authentication. I think this was a late add. Did anything end up happening with this issue?</p>
+<cite>Oliver:</cite>
+<time>00:32:11</time>
+<p>I think this was on the agenda from the start of the meeting, but unfortunately we didn't get to it. So we didn't have any discussion.</p>
+<cite>Simeon:</cite>
+<time>00:32:19</time>
+<p>Uh, It wasn't on the agenda that I prepared.</p>
+<cite>Oliver:</cite>
+<time>00:32:21</time>
+<p>Okay, maybe not then.</p>
+<cite>Simeon:</cite>
+<time>00:32:23</time>
+<p>No, no, no. I, I, I think it was like it was suggested in the time shortly before the meeting.</p>
+<cite>Oliver:</cite>
+<time>00:32:30</time>
+<p>Okay, yeah.</p>
+<cite>Simeon:</cite>
+<time>00:32:30</time>
+<p>I think it was from the start of the meeting to the end on it. It just...</p>
+<cite>Oliver:</cite>
+<time>00:32:37</time>
+<p>One thing I do really appreciate is we have been getting a lot better over time at having more of the agenda prepared before the meeting.</p>
+<cite>Simeon:</cite>
+<time>00:32:45</time>
+<p>Yeah.</p>
+<cite>Oliver:</cite>
+<time>00:32:46</time>
+<p>So this week actually was a really nice case where I felt like more than ever before I was able to take a look at the issues before the meeting. I had some conversations on the Chrome side with various members of the team to see is there something we'd be interested in? Do we have any thoughts that we should share in the meeting so we can get some immediate feedback. And I think that just, it helps us get a... It helps us sort of give our support or any further questions on the issue as soon as possible, which keeps things moving.</p>
+<cite>Simeon:</cite>
+<time>00:33:19</time>
+<p>Yeah, one of the other things that we do to try to help organize and collect this information is... we create a agenda issue. In an issue on our GitHub repo with the "agenda" tag, and there should only be one of those open at a time. That will be the next meeting's agenda. And people can make suggestions about what they'd like to see added. I want to get better about, multiple times over the the lead up to a meeting, updating the placeholder agenda with content as people propose it. As it evolves. Usually I try to do it at minimum 12 hours before. But I, I would like to extend that further out.</p>
+<cite>Oliver:</cite>
+<time>00:34:08</time>
+<p>But I think even the way it's been working up to now, I think that works. It's easy enough to skim through the comments on the agenda issue and see what's going to be discussed. Of course, keeping the summary at the top open is, or up to date is also nice, because sometimes there might be some discussion in the thread, and then you don't have to read through that to see what the actual end result is. But I think it's workable. We haven't had too much discussion up to now.</p>
+<cite>Simeon:</cite>
+<time>00:34:40</time>
+<p>Badum</p>
+<cite>Oliver:</cite>
+<time>00:34:41</time>
+<p>ba!</p>
+<cite>Simeon:</cite>
+<time>00:34:41</time>
+<p>That's the audio sting you get to say we're done with the episode. So that's it. It's a pleasure talking with Oliver. Hopefully gonna do another one of these soon. We just had the February 27th meeting of the Web Extension Community Group, so there should be another episode coming out in the not too distant future. Don't know when. Turns out audio editing is hard. We'll figure it out. The show is online at backgroundcontext.com. Thanks for listening and see you on the internet. As a kind of final bit you get me making noises. <squeaky laugh> uugggh hrm <soul escaping> head_desk.mov <exasperated exhale> <toad corak> <resigned sigh> I don't know what that was. Well, you're listening to it. So that's the end. Bye.</p>
